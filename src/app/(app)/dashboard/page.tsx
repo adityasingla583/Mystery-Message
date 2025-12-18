@@ -59,7 +59,7 @@ const Page = () => {
       }
     } catch (error) {
       const axiosError = error as AxiosError<ApiResponse>
-      toast.error(axiosError.response?.data.message || "Failed to fetch messages")
+      // toast.error(axiosError.response?.data.message || "Failed to fetch messages")
     } finally {
       setIsLoading(false)
     }
