@@ -48,7 +48,7 @@ const Home = () => {
     </Carousel>
     </main>
     <footer className='text-center p-4 md:p-6'>
-      &copy; 2025 Mystery Message. All Rights Reserved.
+      &copy; {new Date().getFullYear()} Mystery Message. All Rights Reserved.
     </footer>
     </>
   )

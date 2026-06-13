@@ -44,7 +44,7 @@ export async function DELETE(request:Request,{params}: {params:{messageid:string
         status:200
     })
     } catch (error) {
-        console.log("Errorn in delete message route ",error)
+        console.log("Error in delete message route ",error)
         return Response.json({
             success:false,
             message:"Error in delete-message"

@@ -63,7 +63,8 @@ const UserSchema: Schema<User> = new Schema({
     isAcceptingMessage:{
         type:Boolean,
         default:true
-    },messages:[MessageSchema]
+    },
+    messages:[MessageSchema]
 })
 
 const UserModel = (mongooge.models.User as mongooge.Model<User>) || (mongooge.model<User>("User",UserSchema))
