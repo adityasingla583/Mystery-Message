@@ -20,22 +20,22 @@ const VerifyAccount = () => {
         resolver: zodResolver(verifySchema),
       })
 
-      const onSubmit = async (data:z.infer<typeof verifySchema>) => {
+      const onSubmit = async (data: z.infer<typeof verifySchema>) => {
         try {
-            const response = await axios.post(`/api/verify-code`,{
-                username: params.username,
-                code: data.code
-            })
-            if(response){
-              toast.success("Signed Up Successfully")
-              router.replace('/dashboard')
-            }
-            toast.error(response.data.message)
+          const response = await axios.post<ApiResponse>(`/api/verify-code`, {
+            username: params.username,
+            code: data.code,
+          })
+          if (response.data.success) {
+            toast.success(response.data.message || "Account verified successfully")
+            router.replace('/sign-in')
+          } else {
+            toast.error(response.data.message || "Verification failed")
+          }
         } catch (error) {
-            console.error("Error in signup of user ", error);//****//
-            
-                  const axiosError = error as AxiosError<ApiResponse>;
-                  toast.error(axiosError.response?.data.message);
+          console.error("Error verifying account", error)
+          const axiosError = error as AxiosError<ApiResponse>
+          toast.error(axiosError.response?.data.message || "Verification failed")
         }
       }
 

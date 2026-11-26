@@ -4,23 +4,15 @@ import Link from 'next/link'
 import { useSession, signOut } from 'next-auth/react'
 import {User} from 'next-auth'
 import { Button } from './ui/button'
-import { Loader } from 'lucide-react'
 
 const Navbar = () => {
 
-    const {data:session,status} = useSession()
-//     if (status === 'loading') {
-//   return (
-//     <div className="flex justify-center items-center p-4">
-//       <Loader className="h-5 w-5 animate-spin" />
-//     </div>
-//   );
-// }
+    const {data:session} = useSession()
     const user: User = session?.user as User
   return (
     <nav className='p-4 md:p-6 shadow-md'>
         <div className='container mx-auto flex flex-col md:flex-row justify-evenly items-center'>
-            <a className='text-xl font-bold mb-4 md:mb-0' href="/">Mystery Message</a>
+            <Link className='text-xl font-bold mb-4 md:mb-0' href="/">Mystery Message</Link>
             {
                 session ? (
                     <>

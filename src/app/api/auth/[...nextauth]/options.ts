@@ -1,8 +1,8 @@
-import { NextAuthOptions } from "next-auth";
+import { NextAuthOptions, User } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import dbConnect from "@/lib/dbConnect";
-import UserModel from "../../../../model/User";
+import UserModel from "@/model/User";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -10,13 +10,17 @@ export const authOptions: NextAuthOptions = {
       id: "credentials",
       name: "Credentials",
       credentials: {
-        email: { label: "Email", type: "text" },
+        identifier: { label: "Email/Username", type: "text" },
         password: {
           label: "Password",
           type: "password",
         },
       },
-      async authorize(credentials: any): Promise<any> {
+      async authorize(credentials): Promise<User | null> {
+        if (!credentials?.identifier || !credentials?.password) {
+          throw new Error("Missing credentials");
+        }
+
         await dbConnect();
         try {
           const user = await UserModel.findOne({
@@ -27,22 +31,31 @@ export const authOptions: NextAuthOptions = {
           });
 
           if (!user) {
-            throw new Error("No user found with this email");
+            throw new Error("No user found with this email or username");
           }
           if (!user.isVerified) {
             throw new Error("Please verify your account first");
           }
-          const isPasswordCorect = await bcrypt.compare(
+          const isPasswordCorrect = await bcrypt.compare(
             credentials.password,
             user.password,
           );
-          if (isPasswordCorect) {
-            return user;
+          if (isPasswordCorrect) {
+            return {
+              id: String(user._id),
+              _id: String(user._id),
+              username: user.username,
+              email: user.email,
+              isVerified: user.isVerified,
+              isAcceptingMessages: user.isAcceptingMessage,
+            };
           } else {
             throw new Error("Incorrect Password");
           }
-        } catch (error: any) {
-          throw new Error(error.message || "Login failed");
+        } catch (error: unknown) {
+          const message =
+            error instanceof Error ? error.message : "Login failed";
+          throw new Error(message);
         }
       },
     }),

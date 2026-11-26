@@ -16,13 +16,13 @@ import { Button } from "@/components/ui/button"
 import { Loader2 } from 'lucide-react';
 
 
-const page = () => {
+const SignUpPage = () => {
   const [username, setusername] = useState('')
   const [usernameMessage, setusernameMessage] = useState('')
   const [isCheckingUsername, setIsCheckingUsername] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const debounced = useDebounceCallback(setusername, 100)
+  const debounced = useDebounceCallback(setusername, 300)
   const router = useRouter();
 
   //zod implementation
@@ -36,26 +36,37 @@ const page = () => {
   })
 
   useEffect(() => {
-    const checkUsernameUnique = async () => {
-      if (username) {
-        setIsCheckingUsername(true);
-        setusernameMessage('');
-        try {
-          const response = await axios.get(`/api/check-username-unique?username=${username}`)
-          // console.log(response)//*******//
-          setusernameMessage(response.data.message);
+    if (!username) {
+      setusernameMessage('');
+      setIsCheckingUsername(false);
+      return;
+    }
 
-        } catch (error) {
-          const axiosError = error as AxiosError<ApiResponse>;
-          setusernameMessage(
-            axiosError.response?.data.message ?? "Error checking username"
-          )
-        } finally {
+    const controller = new AbortController();
+    const checkUsernameUnique = async () => {
+      setIsCheckingUsername(true);
+      setusernameMessage('');
+      try {
+        const response = await axios.get<ApiResponse>(
+          `/api/check-username-unique?username=${encodeURIComponent(username)}`,
+          { signal: controller.signal }
+        );
+        setusernameMessage(response.data.message);
+      } catch (error) {
+        if (axios.isCancel(error)) return;
+        const axiosError = error as AxiosError<ApiResponse>;
+        setusernameMessage(
+          axiosError.response?.data.message ?? "Error checking username"
+        );
+      } finally {
+        if (!controller.signal.aborted) {
           setIsCheckingUsername(false);
         }
       }
-    }
+    };
     checkUsernameUnique();
+
+    return () => controller.abort();
   }, [username])
 
   const onSubmit = async (data: z.infer<typeof signUpSchema>) => {
@@ -63,14 +74,13 @@ const page = () => {
     try {
       const response = await axios.post<ApiResponse>('/api/sign-up', data)
       toast.message(response.data.message)
-      router.replace(`/verify/${username}`)
-      setIsSubmitting(false);
+      router.replace(`/verify/${encodeURIComponent(data.username)}`)
     } catch (error) {
-      console.error("Error in signup of user ", error);//****//
-
+      console.error("Error in signup of user", error);
       const axiosError = error as AxiosError<ApiResponse>;
-      let errorMessage = axiosError.response?.data.message
+      const errorMessage = axiosError.response?.data.message ?? "Error signing up";
       toast.error(errorMessage);
+    } finally {
       setIsSubmitting(false);
     }
   }
@@ -163,4 +173,4 @@ const page = () => {
   )
 }
 
-export default page
+export default SignUpPage

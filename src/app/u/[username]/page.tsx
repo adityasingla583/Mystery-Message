@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { toast } from 'sonner'
 import axios, { AxiosError } from 'axios'
 import { ApiResponse } from '@/types/ApiResponse'
+import { messageSchema } from '@/schemas/messageSchema'
 
 const SendMessagePage = () => {
   const params = useParams<{ username: string }>()
@@ -18,7 +19,7 @@ const SendMessagePage = () => {
     try {
       const messages = await axios.get<Array<string>>('/api/suggest-messages')
       setMessagesArray(messages.data)
-    } catch (error) {
+    } catch {
       toast.error('Failed to fetch suggestions.')
     } finally {
       setSuggesting(false)
@@ -26,8 +27,9 @@ const SendMessagePage = () => {
   }
 
   const handleSend = async () => {
-    if (!content.trim()) {
-      toast.error('Please write a message before sending.')
+    const parsed = messageSchema.safeParse({ content: content.trim() })
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message || 'Please write a valid message.')
       return
     }
 
@@ -35,7 +37,7 @@ const SendMessagePage = () => {
     try {
       const response = await axios.post<ApiResponse>('/api/send-message', {
         username: params.username,
-        content,
+        content: parsed.data.content,
       })
 
       if (response.data.success) {
@@ -48,7 +50,6 @@ const SendMessagePage = () => {
       const axiosError = error as AxiosError<ApiResponse>
       toast.error(axiosError.response?.data.message || 'An error occurred.')
     } finally {
-      setContent('')
       setSending(false)
     }
   }
@@ -98,10 +99,10 @@ const SendMessagePage = () => {
           {messagesArray.length === 0 ? (
             <>
               <div onClick={() => setContent("What's a hobby you admire in others but haven't tried yourself?")} className="cursor-pointer hover:bg-gray-100 p-2 rounded">
-                What's a hobby you admire in others but haven't tried yourself?
+                What&apos;s a hobby you admire in others but haven&apos;t tried yourself?
               </div>
               <div onClick={() => setContent("What's a small thing today that made you smile without even thinking about it?")} className="cursor-pointer hover:bg-gray-100 p-2 rounded">
-                What's a small thing today that made you smile without even thinking about it?
+                What&apos;s a small thing today that made you smile without even thinking about it?
               </div>
               <div onClick={() => setContent("If you could instantly understand one truth about the universe, what would you want to know?")} className="cursor-pointer hover:bg-gray-100 p-2 rounded">
                 If you could instantly understand one truth about the universe, what would you want to know?

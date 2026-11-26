@@ -162,7 +162,7 @@ const questionsPositive = [
   "What's your favorite way to enjoy nature?"
 ];
 
-export async function GET(req:Request){
+export async function GET(){
   const q1 = questionsHobbies[Math.floor(Math.random() * 50)];
   const q2 = questionsPositive[Math.floor(Math.random() * 50)];
   const q3 = questionsThoughts[Math.floor(Math.random() * 50)];

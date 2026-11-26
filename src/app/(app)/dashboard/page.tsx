@@ -33,7 +33,7 @@ const Page = () => {
   const acceptMessages = watch('acceptMessages')
 
   const handleDeleteMessage = (messageId: string) => {
-    setMessages(messages.filter((message) => message._id !== messageId))
+    setMessages((prev) => prev.filter((message) => message._id !== messageId))
   }
 
   const fetchAcceptMessage = useCallback(async () => {
@@ -59,7 +59,7 @@ const Page = () => {
       }
     } catch (error) {
       const axiosError = error as AxiosError<ApiResponse>
-      // toast.error(axiosError.response?.data.message || "Failed to fetch messages")
+      toast.error(axiosError.response?.data.message || "Failed to fetch messages")
     } finally {
       setIsLoading(false)
     }
@@ -104,7 +104,7 @@ const Page = () => {
   if (!session || !session.user) {
     return (
       <div className="flex justify-center items-center min-h-screen text-center">
-        <p className="text-lg font-semibold">You're not logged in. Please sign in to continue.</p>
+        <p className="text-lg font-semibold">You&apos;re not logged in. Please sign in to continue.</p>
       </div>
     )
   }

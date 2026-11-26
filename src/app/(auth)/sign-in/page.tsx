@@ -12,7 +12,7 @@ import { signInSchema } from "@/schemas/signInSchema"
 import { signIn } from "next-auth/react"
 
 
-const page = () => {
+const SignInPage = () => {
 
   const router = useRouter();
 
@@ -32,9 +32,8 @@ const page = () => {
       password: data.password
     })
     if (result?.error) {
-      toast.error("Incorrect credentials")
-    }
-    if (result?.url) {
+      toast.error(result.error || "Incorrect credentials")
+    } else if (result?.url) {
       toast.success("Signed in successfully!")
       router.replace('/dashboard')
     }
@@ -101,4 +100,4 @@ const page = () => {
   )
 }
 
-export default page
+export default SignInPage

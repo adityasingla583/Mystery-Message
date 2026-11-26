@@ -1,24 +1,21 @@
 import mongoose from "mongoose";
 
-type ConnectioObject = {
-    isConnected?:number
-}
+type ConnectionObject = {
+    isConnected?: number;
+};
 
-const connection: ConnectioObject = {}
+const connection: ConnectionObject = {};
 
-async function dbConnect() :Promise<void>{
-    if(connection.isConnected){
-        console.log("Already Connected");
+async function dbConnect(): Promise<void> {
+    if (connection.isConnected) {
         return;
     }
     try {
-        const db = await mongoose.connect(process.env.MONGODB_URI || '',{})
-
-        connection.isConnected = db.connections[0].readyState
-        console.log("DB conneccted successfully")
+        const db = await mongoose.connect(process.env.MONGODB_URI || '', {});
+        connection.isConnected = db.connections[0].readyState;
     } catch (error) {
-        console.log("DataBase connection failed",error);
-        process.exit(1);
+        console.error("Database connection failed", error);
+        throw error;
     }
 }
 

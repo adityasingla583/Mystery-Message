@@ -10,7 +10,7 @@ import {
 import { Button } from "./ui/button"
 import { X } from "lucide-react"
 import { Message } from "@/model/User"
-import axios from "axios"
+import axios, { AxiosError } from "axios"
 import { ApiResponse } from "@/types/ApiResponse"
 import { format } from 'date-fns'
 
@@ -26,7 +26,8 @@ const MessageCard = ({ message, onMessageDelete }: MessageCardProps) => {
       toast.success("Message Deleted Successfully")
       onMessageDelete(message._id as string)
     } catch (error) {
-      toast.error("Failed to delete message")
+      const axiosError = error as AxiosError<ApiResponse>
+      toast.error(axiosError.response?.data.message || "Failed to delete message")
     }
   }
 
